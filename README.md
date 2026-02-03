@@ -72,12 +72,15 @@ nano wallets.txt
 
 | File | Description |
 |------|-------------|
-| `setup.sh` | Initial setup script (installs Docker, gcloud, etc.) |
+| `deploy_hyperliquid.sh` | Full deployment script (builds Docker image from scratch) |
+| `Dockerfile` | Docker image definition for Hyperliquid node |
+| `setup.sh` | Initial VM setup script (installs Docker, gcloud, etc.) |
 | `start_node.sh` | Start the Hyperliquid node container |
 | `stop_node.sh` | Stop the node container |
-| `sync_to_bigquery.sh` | Main sync script (filters data and uploads to GCS/BigQuery) |
+| `sync_to_bigquery.sh` | Basic sync script (full data, no filtering) |
+| `sync_filtered.sh` | Filtered sync by wallet addresses (recommended) |
 | `setup_cron.sh` | Setup cron job for automatic syncing |
-| `wallets.txt` | List of wallet addresses to track (one per line) |
+| `wallet.txt` | List of wallet addresses to track (one per line) |
 | `docker-compose.yml` | Docker Compose configuration |
 
 ## Configuration
