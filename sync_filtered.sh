@@ -1,6 +1,7 @@
 #!/bin/bash
 # Hyperliquid Node Data Sync Script with Wallet Filtering
 # Syncs JSONL data filtered by wallet addresses to GCS and BigQuery
+# Uses service account authentication via JSON key file
 
 set -e
 
@@ -14,8 +15,26 @@ SYNC_STATE_DIR="/home/admin/sync_state"
 LOG_FILE="/home/admin/sync.log"
 WALLET_FILE="/home/admin/wallet.txt"
 
+# Service Account Authentication
+SERVICE_ACCOUNT_KEY="/home/admin/gcp-service-account.json"
+
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+}
+
+# Setup authentication using service account
+setup_auth() {
+    if [ -f "$SERVICE_ACCOUNT_KEY" ]; then
+        log "Using service account: $SERVICE_ACCOUNT_KEY"
+        export GOOGLE_APPLICATION_CREDENTIALS="$SERVICE_ACCOUNT_KEY"
+
+        # Activate service account for gcloud/gsutil/bq commands
+        gcloud auth activate-service-account --key-file="$SERVICE_ACCOUNT_KEY" --quiet 2>/dev/null || true
+        gcloud config set project "$PROJECT_ID" --quiet 2>/dev/null || true
+    else
+        log "WARNING: Service account key not found at $SERVICE_ACCOUNT_KEY"
+        log "Using default credentials (gcloud auth)"
+    fi
 }
 
 # Ensure directories exist
@@ -187,6 +206,10 @@ sync_orders() {
 
 # Main
 log "========== Starting filtered sync (196 wallets) =========="
+
+# Setup authentication
+setup_auth
+
 sync_trades
 sync_orders
 log "========== Sync completed =========="

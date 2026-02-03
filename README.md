@@ -80,29 +80,46 @@ nano wallets.txt
 | `sync_to_bigquery.sh` | Basic sync script (full data, no filtering) |
 | `sync_filtered.sh` | Filtered sync by wallet addresses (recommended) |
 | `setup_cron.sh` | Setup cron job for automatic syncing |
+| `create_service_account_json.sh` | Generate GCP service account JSON from .env |
+| `.env.example` | Template for GCP credentials |
 | `wallet.txt` | List of wallet addresses to track (one per line) |
 | `docker-compose.yml` | Docker Compose configuration |
 
 ## Configuration
 
-### Environment Variables
+### Service Account Authentication
 
-Set these in your environment or create a `.env` file:
+The sync scripts use a GCP service account for authentication. This is more reliable than interactive `gcloud auth`.
 
+**Option 1: Using .env file**
 ```bash
-# GCS bucket for storing filtered data
-GCS_BUCKET=gs://your-bucket-name
+# 1. Copy .env.example to .env
+cp .env.example .env
 
-# BigQuery dataset
-BQ_DATASET=hyperliquid_data
+# 2. Edit .env with your service account credentials
+nano .env
 
-# Path to wallets file
-WALLETS_FILE=/home/admin/wallets.txt
+# 3. Generate the JSON key file
+./create_service_account_json.sh /home/admin/gcp-service-account.json
 ```
+
+**Option 2: Direct JSON file**
+```bash
+# Download service account key from GCP Console and save as:
+/home/admin/gcp-service-account.json
+
+# Set secure permissions
+chmod 600 /home/admin/gcp-service-account.json
+```
+
+**Required IAM Permissions:**
+- `roles/storage.objectAdmin` - For GCS bucket access
+- `roles/bigquery.dataEditor` - For BigQuery table writes
+- `roles/bigquery.jobUser` - For running BigQuery jobs
 
 ### Wallet List
 
-Add wallet addresses to track in `wallets.txt`:
+Add wallet addresses to track in `wallet.txt`:
 
 ```
 0x1234567890abcdef1234567890abcdef12345678
