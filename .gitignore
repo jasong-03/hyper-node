@@ -1,0 +1,31 @@
+# Service account keys - NEVER commit these!
+*.json
+!package.json
+!tsconfig.json
+
+# Logs
+*.log
+cron_sync.log
+
+# State files
+.sync_state
+sync_state/
+
+# Temp files
+/tmp/
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment files
+.env
+.env.local
+.env.*.local

@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  hyperliquid:
+    image: asia-docker.pkg.dev/velvety-byway-452606-f0/hyperliquid-non-validating-node/hyperliquid-non-validating-node
+    container_name: hyperliquid
+    restart: unless-stopped
+    volumes:
+      - ./hl_data:/root/hl/data
+    # No ports exposed - this is a non-validator node that only syncs data
+    # The node will automatically connect to the Hyperliquid network
